@@ -99,7 +99,8 @@ const visibleVideos = new Set();
 function syncMotion() {
   document.body.classList.toggle('paused', motionPaused);
   motionButton.setAttribute('aria-pressed', String(motionPaused));
-  motionButton.innerHTML = motionPaused ? 'Play motion <span aria-hidden="true">▶</span>' : 'Pause motion <span aria-hidden="true">Ⅱ</span>';
+  motionButton.disabled = reducedMotion.matches;
+  motionButton.innerHTML = reducedMotion.matches ? 'Reduced motion enabled' : motionPaused ? 'Play motion <span aria-hidden="true">▶</span>' : 'Pause motion <span aria-hidden="true">Ⅱ</span>';
   const permitted = !motionPaused && !reducedMotion.matches && !document.hidden && !(filmDialog && filmDialog.open);
   document.body.classList.toggle('motion-suspended', !permitted);
   motionVideos.forEach(video => {
@@ -127,6 +128,7 @@ if ('IntersectionObserver' in window) {
   motionVideos.forEach(video => observer.observe(video));
 } else {motionVideos.forEach(video => visibleVideos.add(video));}
 motionButton.addEventListener('click', () => {
+  if (reducedMotion.matches) return;
   motionPaused = !motionPaused;
   if (!motionPaused) motionVideos.forEach(video => {if (video.ended && !video.loop) video.currentTime = 0;});
   syncMotion();

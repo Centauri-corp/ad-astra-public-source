@@ -27,5 +27,9 @@
 .aa-cgi-toggle:hover{background:#163348;border-color:#b7eaf2}
 .aa-cgi-toggle:disabled{opacity:.55;cursor:default}
 .aa-cgi-status{font-size:.8125rem;line-height:1.7;max-width:40ch}
-.aa-cgi-field{background:radial-gradient(ellipse at center,#8cd7f011,transparent 68%)}
-@media(max-width:720px){.aa-cgi-copy{padding:36px 24px 12px}.aa-cgi-field{min-height:240px}.aa-cgi h2{font-size:2.5rem}}
+.aa-cgi-field{background:radial-gradient(ellipse at 50% 48%,#102d4580,#06111c66 65%,transparent);isolation:isolate}
+.aa-cgi-field:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,#050c1533 80%);box-shadow:inset 0 1px 0 #c7f2ff08}
+.aa-cgi-canvas{opacity:.98}
+.aa-cgi-art{filter:saturate(.72);opacity:.55}
+.aa-cgi:before{background:linear-gradient(90deg,#050b14 0%,#050b14f2 30%,#050b1499 57%,#050b1440 100%),linear-gradient(0deg,#050b14d9,transparent 44%)}
+@media(max-width:720px){.aa-cgi-copy{padding:36px 24px 12px}.aa-cgi-field{min-height:240px}.aa-cgi h2{font-size:2.5rem}.aa-cgi:before{background:linear-gradient(180deg,#050b14f5 0%,#050b14e0 45%,#050b1466 100%)}}

@@ -10,7 +10,8 @@ function harness({reduced=false,context='ok'}={}){
  const media=Object.assign(listeners(),{matches:reduced});
  const button=Object.assign(listeners(),{hidden:true,disabled:false,attrs:{},setAttribute(k,v){this.attrs[k]=v;}});
  const status={textContent:''};let dimensions={width:640,height:400},draws=0,arcs=[],clock=100,seq=0;const frames=new Map();
- const ctx=new Proxy({clearRect(){draws++;arcs=[];},arc(...args){arcs.push(args);}},{get(t,k){return k in t?t[k]:()=>{};}});
+ const finite=args=>assert.ok(args.every(Number.isFinite),'canvas geometry must stay finite');
+ const ctx=new Proxy({clearRect(){draws++;arcs=[];},arc(...args){finite(args);assert.ok(args[2]>=0);arcs.push(args);},ellipse(...args){finite(args);assert.ok(args[2]>=0&&args[3]>=0);},createRadialGradient(...args){finite(args);assert.ok(args[2]>=0&&args[5]>0);return{addColorStop(at){assert.ok(at>=0&&at<=1);}};}},{get(t,k){return k in t?t[k]:()=>{};}});
  const canvas={getContext(){if(context==='throws')throw Error('unavailable');return context==='none'?null:ctx;}};
  const field={getBoundingClientRect:()=>dimensions};
  const stage={dataset:{seed:'1'},querySelector:s=>({'canvas':canvas,'button':button,'[data-aa-status]':status,'.aa-cgi-field':field}[s])};
@@ -38,4 +39,13 @@ test('returning to a visible document restores a temporarily disabled play contr
  const h=harness();h.visible(true);h.doc.hidden=true;h.resize(320,200);
  assert.equal(h.button.disabled,true);h.doc.hidden=false;h.doc.events.visibilitychange();
  assert.equal(h.button.disabled,false);
+});
+test('material and orbit composition remains valid across mobile, narrow and wide canvases',()=>{
+ const h=harness();h.visible(true);
+ for(const [width,height] of [[390,320],[240,800],[1440,420],[1,1]]){
+  h.resize(width,height);h.click();h.advance(1100);h.click();
+  assert.equal(h.frames.size,0);
+  assert.equal(h.canvas.width,Math.round(width*1.5));
+  assert.equal(h.canvas.height,Math.round(height*1.5));
+ }
 });
