@@ -15,3 +15,17 @@
 .aa-cgi-status{display:block;color:#b7cad8;font:11px/1.5 Arial,sans-serif;min-height:1.5em}
 @media(max-width:720px){.aa-cgi{grid-template-columns:1fr;min-height:0}.aa-cgi-copy{padding:30px 24px 12px}.aa-cgi-field{min-height:210px}.aa-cgi-art{opacity:.6}.aa-cgi:before{background:linear-gradient(180deg,#050b14f5 0%,#050b14d9 45%,#050b1430 100%)}}
 @media(prefers-reduced-motion:reduce){.aa-cgi *{animation:none!important;transition:none!important}.aa-cgi-canvas{display:none}}
+
+/* Shared across the public site; keep controls and descriptions readable. */
+.aa-cgi{border-radius:5px;background:#06121f}
+.aa-cgi-home{border-radius:0}
+.aa-cgi-copy{max-width:720px}
+.aa-cgi-kicker{font-size:.75rem!important;letter-spacing:.15em;line-height:1.6}
+.aa-cgi-copy>p:not(.aa-cgi-kicker){font-size:1rem;line-height:1.8}
+.aa-cgi-copy .aa-cgi-note{font-size:.8125rem!important;line-height:1.7;color:#a9c3d3!important}
+.aa-cgi-toggle{min-height:48px;padding:13px 18px;font-size:.875rem;border-radius:3px;transition:background .2s,border-color .2s}
+.aa-cgi-toggle:hover{background:#163348;border-color:#b7eaf2}
+.aa-cgi-toggle:disabled{opacity:.55;cursor:default}
+.aa-cgi-status{font-size:.8125rem;line-height:1.7;max-width:40ch}
+.aa-cgi-field{background:radial-gradient(ellipse at center,#8cd7f011,transparent 68%)}
+@media(max-width:720px){.aa-cgi-copy{padding:36px 24px 12px}.aa-cgi-field{min-height:240px}.aa-cgi h2{font-size:2.5rem}}

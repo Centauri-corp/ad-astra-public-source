@@ -6,6 +6,7 @@
     "node": "24.x"
   },
   "scripts": {
+    "preview": "node scripts/preview.cjs",
     "test": "node --test test/*.test.cjs",
     "check": "node scripts/check-release.cjs"
   }
