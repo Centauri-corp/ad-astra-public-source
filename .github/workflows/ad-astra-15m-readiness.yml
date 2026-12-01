@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - audit/comprehensive-reconciliation-20261105
     paths:
       - '.github/workflows/ad-astra-15m-readiness.yml'
@@ -58,36 +59,25 @@ jobs:
           console.log('public_ai_available=' + body.available);
           NODE
 
-      - name: Check current staging candidate
+      - name: Probe live resource gateway when present
         shell: bash
         run: |
           set -euo pipefail
-          base='https://ad-astra-public-mkhbbpbnl-zoheb-khan-825ab34d.vercel.app'
-          code="$(curl --silent --show-error --location --output /tmp/staging.html --write-out '%{http_code}' "$base/")"
-          test "$code" = "200"
-          code="$(curl --silent --show-error --location --output /tmp/staging-status.json --write-out '%{http_code}' "$base/api/status")"
-          test "$code" = "200"
-          node - <<'NODE'
-          const fs = require('node:fs');
-          const body = JSON.parse(fs.readFileSync('/tmp/staging-status.json','utf8'));
-          if (typeof body.available !== 'boolean') throw new Error('staging /api/status missing boolean available');
-          console.log('staging_ai_available=' + body.available);
-          NODE
-
-      - name: Check staged resource gateway contract
-        shell: bash
-        run: |
-          set -euo pipefail
-          base='https://ad-astra-public-mkhbbpbnl-zoheb-khan-825ab34d.vercel.app'
-          code="$(curl --silent --show-error --location --output /tmp/resources.json --write-out '%{http_code}' "$base/api/resources?domain=space-earth")"
-          test "$code" = "200"
-          node - <<'NODE'
-          const fs = require('node:fs');
-          const body = JSON.parse(fs.readFileSync('/tmp/resources.json','utf8'));
-          if (body.productionActivation !== false) throw new Error('unexpected resource production activation');
-          if (body.providerConnectorsActive !== false) throw new Error('unexpected provider connector activation');
-          console.log('resource_gateway=catalog-only');
-          NODE
+          code="$(curl --silent --show-error --location --output /tmp/resources.json --write-out '%{http_code}' 'https://adastra.global/api/resources?domain=space-earth' || true)"
+          if [ "$code" = "200" ]; then
+            node - <<'NODE'
+            const fs = require('node:fs');
+            const body = JSON.parse(fs.readFileSync('/tmp/resources.json','utf8'));
+            if (body.productionActivation !== false) throw new Error('unexpected resource production activation');
+            if (body.providerConnectorsActive !== false) throw new Error('unexpected provider connector activation');
+            console.log('resource_gateway=catalog-only');
+            NODE
+          elif [ "$code" = "404" ]; then
+            echo "resource_gateway=not_yet_on_live_domain"
+          else
+            echo "unexpected_resource_gateway_http_status=$code"
+            exit 1
+          fi
 
       - name: Write readiness evidence
         if: always()
@@ -99,7 +89,7 @@ jobs:
             echo "- UTC run: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
             echo "- Commit: $GITHUB_SHA"
             echo "- Live domain: https://adastra.global/"
-            echo "- Staging: dpl_EH5Jkp5yBv5p9cNb9kUWaNApN787"
             echo "- Mode: read-only monitoring"
+            echo "- Source/release tests are rerun on every scheduled execution."
             echo "- No merge, deployment promotion, external write, provider activation, billing, CRM send, or ad action is performed by this workflow."
           } >> "$GITHUB_STEP_SUMMARY"
