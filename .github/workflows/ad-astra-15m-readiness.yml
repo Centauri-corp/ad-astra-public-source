@@ -1,0 +1,78 @@
+name: AD ASTRA 15-minute readiness
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/ad-astra-15m-readiness.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ad-astra-15m-readiness
+  cancel-in-progress: true
+
+jobs:
+  readiness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout current main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+
+      - name: Run source and release checks
+        run: |
+          npm test
+          npm run check
+
+      - name: Check live homepage
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --location --max-time 20 --output /tmp/home.html --write-out '%{http_code}' https://adastra.global/)"
+          test "$code" = "200"
+          grep -qi '<title>Ad Astra' /tmp/home.html
+
+      - name: Check live AI status contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --location --max-time 20 --output /tmp/status.json --write-out '%{http_code}' https://adastra.global/api/status)"
+          test "$code" = "200"
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const body = JSON.parse(fs.readFileSync('/tmp/status.json', 'utf8'));
+          if (typeof body.available !== 'boolean') {
+            throw new Error('api/status missing boolean available');
+          }
+          console.log('public_ai_available=' + body.available);
+          NODE
+
+      - name: Write readiness evidence
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## AD ASTRA 15-minute readiness"
+            echo
+            echo "- UTC run: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Live domain: https://adastra.global/"
+            echo "- Mode: read-only monitoring"
+            echo "- Source and release tests: executed"
+            echo "- Homepage health: checked"
+            echo "- Public AI status contract: checked"
+            echo "- No merge, deployment promotion, provider activation, billing, CRM send, advertising, or external write is performed by this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
