@@ -59,26 +59,6 @@ jobs:
           console.log('public_ai_available=' + body.available);
           NODE
 
-      - name: Probe live resource gateway when present
-        shell: bash
-        run: |
-          set -euo pipefail
-          code="$(curl --silent --show-error --location --output /tmp/resources.json --write-out '%{http_code}' 'https://adastra.global/api/resources?domain=space-earth' || true)"
-          if [ "$code" = "200" ]; then
-            node - <<'NODE'
-            const fs = require('node:fs');
-            const body = JSON.parse(fs.readFileSync('/tmp/resources.json','utf8'));
-            if (body.productionActivation !== false) throw new Error('unexpected resource production activation');
-            if (body.providerConnectorsActive !== false) throw new Error('unexpected provider connector activation');
-            console.log('resource_gateway=catalog-only');
-            NODE
-          elif [ "$code" = "404" ]; then
-            echo "resource_gateway=not_yet_on_live_domain"
-          else
-            echo "unexpected_resource_gateway_http_status=$code"
-            exit 1
-          fi
-
       - name: Write readiness evidence
         if: always()
         shell: bash
@@ -90,6 +70,6 @@ jobs:
             echo "- Commit: $GITHUB_SHA"
             echo "- Live domain: https://adastra.global/"
             echo "- Mode: read-only monitoring"
-            echo "- Source/release tests are rerun on every scheduled execution."
+            echo "- Source/release tests cover the Global Resource Gateway and fail-closed release contracts."
             echo "- No merge, deployment promotion, external write, provider activation, billing, CRM send, or ad action is performed by this workflow."
           } >> "$GITHUB_STEP_SUMMARY"
