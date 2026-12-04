@@ -49,13 +49,16 @@ async function main() {
       for (const failure of ['webgl-unavailable', 'shader-compile-failed', 'shader-link-failed']) {
         const context = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });
         const page = await context.newPage();
-        const errors = [], backendRequests = [];
+        const errors = [], backendRequests = [], blockedExternalAssets = [];
         await context.route('**/*', route => {
-          const url = new URL(route.request().url());
-          if (url.origin !== origin) return route.fulfill({ status: 204, body: '' });
-          if (url.pathname.startsWith('/api/') || route.request().method() !== 'GET') {
-            backendRequests.push({ method: route.request().method(), path: url.pathname });
+          const request = route.request(), url = new URL(request.url());
+          if (url.pathname.startsWith('/api/') || request.method() !== 'GET' || ['fetch', 'xhr', 'websocket'].includes(request.resourceType())) {
+            backendRequests.push({ method: request.method(), origin: url.origin, path: url.pathname, resourceType: request.resourceType() });
             return route.abort();
+          }
+          if (url.origin !== origin) {
+            blockedExternalAssets.push({ origin: url.origin, path: url.pathname, resourceType: request.resourceType() });
+            return route.fulfill({ status: 204, body: '' });
           }
           return route.continue();
         });
@@ -97,6 +100,7 @@ async function main() {
           await page.locator('[role="tab"][data-mode="research"]').press('ArrowRight');
           result.selectedAfterOtherKeyboard = await asi.getAttribute('aria-selected');
           result.backendRequests = backendRequests;
+          result.blockedExternalAssets = blockedExternalAssets;
           result.pageErrors = errors;
           await page.locator('#intelligence-layer').screenshot({ path: path.join(outputRoot, failure + '-' + width + '.png'), animations: 'disabled' });
           assert.equal(result.selectedAfterClick, 'true');
