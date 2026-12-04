@@ -123,14 +123,84 @@ test('public model catalog exposes stable names without provider details',()=>{
  for(const model of body.models){assert.ok(model.name.startsWith('Astra '));assert.ok(!('provider' in model));assert.ok(!('apiKey' in model));}
  for(const profile of body.profiles){assert.ok(profile.name.startsWith('Astra '));assert.equal(profile.foundationModel,'astra-lumen');assert.ok(!('provider' in profile));assert.ok(!('apiKey' in profile));}
 });
+function legacyRedirectFor(url){
+ const pathname=new URL(url,'https://adastra.global').pathname;
+ const config=JSON.parse(fs.readFileSync(path.join(__dirname,'../vercel.json'),'utf8'));
+ for(const rule of config.redirects){
+  // Evaluate the two supported route forms without adding a runtime dependency.
+  // The candidate is also checked with Vercel's sourceToRegex compiler before release.
+  const wildcard=rule.source.match(/^(\/[^/:]+)\/:path\*$/);
+  const scoped=rule.source.match(/^(\/[^/:]+)\/:path\((.*)\)\?$/);
+  assert.ok(wildcard||scoped,'Unsupported legacy redirect syntax: '+rule.source);
+  const prefix=(wildcard||scoped)[1];
+  const pattern=wildcard?'[^/]+(?:/[^/]+)*':scoped[2];
+  if(new RegExp('^'+prefix+'(?:/('+pattern+'))?$').test(pathname))return rule;
+ }
+ return null;
+}
 test('public agent surface preserves legacy navigation while sign-in is reachable',()=>{
  const agent=fs.readFileSync(path.join(__dirname,'../public/agent/index.html'),'utf8');
  assert.match(agent,/Astra\s*<br><em>Polaris\.<\/em>/);
  assert.match(agent,/Start with curiosity/);
- const vercel=JSON.parse(fs.readFileSync(path.join(__dirname,'../vercel.json'),'utf8'));
- assert.deepEqual(vercel.redirects.map(r=>[r.source,r.destination]),[
-  ['/platform/:path*','/'],['/knowledge/:path*','/agent/']
- ]);
+ for(const [url,destination] of [
+  ['/platform','/'],['/platform/legacy/customer','/'],['/platform/unlisted.js','/'],
+  ['/knowledge','/agent/'],['/knowledge/legacy/topic','/agent/'],['/knowledge/unlisted.css','/agent/']
+ ]){
+  const rule=legacyRedirectFor(url);
+  assert.ok(rule,'Missing legacy redirect: '+url);
+  assert.equal(rule.destination,destination);
+  assert.equal(rule.permanent,false);
+ }
+ for(const url of ['/platform/','/knowledge/','/sign-in/'])assert.equal(legacyRedirectFor(url),null,url);
+});
+test('existing authentication page scripts and styles are served instead of redirected',()=>{
+ const publicRoot=path.join(__dirname,'../public');
+ const assets=new Set(['/knowledge/experience-links.js']);
+ for(const page of ['platform','knowledge','sign-in']){
+  const html=fs.readFileSync(path.join(publicRoot,page,'index.html'),'utf8');
+  for(const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^\"]+)"[^>]*>/g)){
+   if(!match[1].startsWith('/')||!(/<script\b|rel="stylesheet"/.test(match[0])))continue;
+   assets.add(match[1]);
+  }
+ }
+ for(const asset of assets){
+  assert.ok(fs.statSync(path.join(publicRoot,asset)).isFile(),'Missing static dependency: '+asset);
+  for(const url of [asset,asset+'?v=regression'])assert.equal(legacyRedirectFor(url),null,'Static dependency redirected: '+url);
+ }
+ assert.ok(assets.has('/platform/app.js')&&assets.has('/knowledge/app.js')&&assets.has('/knowledge/style.css'));
+});
+async function runPlatformPreview(clerk,verifySession){
+ const link={href:''};
+ const elements={
+  'platform-auth':{hidden:true,querySelector:()=>link},
+  'platform-content':{hidden:true},
+  'platform-auth-status':{textContent:''}
+ };
+ const context={
+  window:{Clerk:clerk,adAstraReturnPath:()=>'/platform/',adAstraVerifySession:verifySession},
+  document:{getElementById:id=>elements[id],body:{dataset:{}}},
+  location:{search:''},URLSearchParams,console:{error:()=>{}}
+ };
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../public/platform/app.js'),'utf8'),context);
+ await new Promise(resolve=>setImmediate(resolve));
+ return {elements,link,context};
+}
+test('signed-out platform preview exposes sign-in and keeps workspace content hidden',async()=>{
+ const {elements,link,context}=await runPlatformPreview({session:null,load:async()=>{}},()=>{throw new Error('unexpected verification');});
+ assert.equal(elements['platform-auth'].hidden,false);
+ assert.equal(elements['platform-content'].hidden,true);
+ assert.match(elements['platform-auth-status'].textContent,/Sign in to enter/);
+ assert.equal(link.href,'/sign-in/?return=%2Fplatform%2F');
+ assert.equal(context.document.body.dataset.authenticated,undefined);
+});
+test('missing or rejected identity leaves a visible safe account entry instead of a blank platform',async()=>{
+ for(const clerk of [undefined,{session:{},load:async()=>{}}]){
+  const {elements,context}=await runPlatformPreview(clerk,async()=>{throw new Error('authentication_invalid');});
+  assert.equal(elements['platform-auth'].hidden,false);
+  assert.equal(elements['platform-content'].hidden,true);
+  assert.match(elements['platform-auth-status'].textContent,/could not be verified/);
+  assert.equal(context.document.body.dataset.authenticated,undefined);
+ }
 });
 test('return paths reject external URLs and preserve approved mode navigation',()=>{
  const context={window:{},URL,location:{origin:'https://adastra.global'}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../public/auth-navigation.js'),'utf8'),context);
