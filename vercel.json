@@ -14,12 +14,12 @@
   },
   "redirects": [
     {
-      "source": "/platform/:path*",
+      "source": "/platform/:path((?!app\\.js$)[^/]+(?:/[^/]+)*)?",
       "destination": "/",
       "permanent": false
     },
     {
-      "source": "/knowledge/:path*",
+      "source": "/knowledge/:path((?!(?:app\\.js|experience-links\\.js|style\\.css)$)[^/]+(?:/[^/]+)*)?",
       "destination": "/agent/",
       "permanent": false
     }
