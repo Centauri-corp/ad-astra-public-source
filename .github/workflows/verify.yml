@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
-      options: --init --shm-size=1g --user pwuser
+      options: --init --shm-size=1g
     defaults:
       run:
         shell: bash
