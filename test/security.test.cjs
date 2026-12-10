@@ -205,3 +205,45 @@ test('session handshake verifies identity without runtime or quota access',async
  }
  assert.ok(!calls.some(c=>c.url==='https://redis.invalid'));assert.deepEqual(actions(),[]);
 });
+
+function localIntelligenceFallback(failure) {
+ class Element {
+  constructor(tier) { this.dataset=tier?{tier:String(tier)}:{};this.value='';this.textContent='';this.hidden=false;this.handlers={};this.attributes={'aria-selected':String(tier===1)};this.classes=new Set(tier===1?['active']:[]);this.classList={toggle:(name,active)=>active?this.classes.add(name):this.classes.delete(name)}; }
+  setAttribute(name,value) { this.attributes[name]=String(value); }
+  addEventListener(name,handler) { (this.handlers[name]??=[]).push(handler); }
+  emit(name,event={}) { for(const handler of this.handlers[name]||[])handler(event); }
+ }
+ const tabs=[1,2,3].map(tier=>new Element(tier)),nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
+ node('intelligence-layer').querySelectorAll=()=>tabs;
+ const gl={VERTEX_SHADER:35633,FRAGMENT_SHADER:35632,COMPILE_STATUS:35713,LINK_STATUS:35714,createShader:()=>({}),shaderSource(){},compileShader(){},deleteShader(){},getShaderParameter:()=>failure!=='shader-compile-failed',createProgram:()=>({}),attachShader(){},linkProgram(){},getProgramParameter:()=>false};
+ node('neural-field-canvas').getContext=()=>failure==='webgl-unavailable'?null:gl;
+ const effects=[];
+ const context={document:{getElementById:node},window:{},matchMedia:()=>({matches:true}),performance:{now:()=>0},setTimeout:()=>effects.push('timer'),fetch:()=>effects.push('network'),navigator:{mediaDevices:{getUserMedia:()=>effects.push('microphone')}}};
+ const app=fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
+ const marker=app.indexOf('// Local-only neural field visualizer.');
+ assert.ok(marker>=0,'Missing local visualizer entry point');
+ vm.runInNewContext(app.slice(marker),context);
+ return {tabs,node,effects};
+}
+for(const failure of ['webgl-unavailable','shader-compile-failed','shader-link-failed']){
+ test('local intelligence controls retain state without navigation or network when '+failure,()=>{
+  const {tabs,node,effects}=localIntelligenceFallback(failure);
+  tabs[2].emit('click');
+  assert.equal(node('intelligence-layer').dataset.tier,'3');
+  assert.deepEqual(tabs.map(tab=>tab.attributes['aria-selected']),['false','false','true']);
+  assert.equal(node('intelligence-readout-label').textContent,'ASI / HYPOTHETICAL HORIZON');
+  assert.equal(tabs[2].classes.has('active'),true);
+  const input=node('intelligence-input');input.value='Local fallback regression probe';input.emit('input');
+  let prevented=false;node('intelligence-prompt').emit('submit',{preventDefault(){prevented=true;}});
+  assert.equal(prevented,true,'The local form must prevent native GET navigation');
+  assert.equal(input.value,'Local fallback regression probe');
+  assert.equal(node('intelligence-layer').dataset.tier,'3');
+  assert.equal(node('neural-field-canvas').hidden,true);
+  const activity=node('intelligence-activity').textContent;
+  assert.match(activity,/STATIC FALLBACK/);
+  assert.match(activity,failure==='webgl-unavailable'?/WEBGL UNAVAILABLE/:/SHADER UNAVAILABLE/);
+  assert.match(activity,/NO RIPPLE RENDERED/);
+  assert.match(activity,/NO PROMPT IS SENT/);
+  assert.deepEqual(effects,[]);
+ });
+}

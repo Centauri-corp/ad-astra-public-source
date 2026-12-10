@@ -8,7 +8,7 @@ const modes = {
   learn: {number:'04 / LEARN', title:['Understand more.','Keep going further.'], description:'Approach a complex subject through questions, explanations and connections. Build understanding at a pace that supports deeper thought.', example:'“Explain orbital mechanics through everyday experiences.”', image:'astra-lumen-neural-brain.png', alt:'A translucent neural brain with cyan synapses and gold orbital paths'},
   explore: {number:'05 / EXPLORE', title:['Look beyond','the familiar.'], description:'Follow an idea across science, technology and human experience. Discover new perspectives and questions worth pursuing.', example:'“What could living beyond Earth teach us about life here?”', image:'astra-lumen-neural-horizon.png', alt:'A neural intelligence lattice rising over an illuminated Earth horizon'}
 };
-const tabs = [...document.querySelectorAll('[role="tab"]')];
+const tabs = [...document.querySelectorAll('[role="tab"][data-mode]')];
 const experienceImage = document.getElementById('experience-image');
 function selectMode(tab) {
   const mode = modes[tab?.dataset.mode];
@@ -216,10 +216,43 @@ document.getElementById('save-launch').addEventListener('click', async () => {
     3: ['ASI / HYPOTHETICAL HORIZON', 'A denser visual horizon for multi-threaded possibility.']
   };
   let tier = 1, activity = 0, targetActivity = 0, visible = true, frame = 0, started = performance.now();
+  let fallbackReason = '';
+  function showActivity(message) {
+    activityLabel.textContent = fallbackReason
+      ? `STATIC FALLBACK / ${fallbackReason} / NO RIPPLE RENDERED / NO PROMPT IS SENT`
+      : message;
+  }
+  function staticFallback(reason) {
+    fallbackReason = reason;
+    canvas.hidden = true;
+    showActivity();
+    document.getElementById('voice-command')?.setAttribute('disabled', '');
+    const voiceHelp = document.getElementById('voice-help');
+    if (voiceHelp) voiceHelp.textContent = 'Voice controls are unavailable in static fallback. The text controls above stay local.';
+  }
+  // These controls describe a local concept and must also work without a renderer.
+  function setTier(next) {
+    tier = next;
+    section.dataset.tier = String(tier);
+    tabs.forEach(tab => { const active = Number(tab.dataset.tier) === tier; tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active)); });
+    const current = labels[tier]; label.textContent = current[0]; value.textContent = current[1];
+    targetActivity = Math.max(targetActivity, tier * .45);
+  }
+  tabs.forEach(tab => tab.addEventListener('click', () => setTier(Number(tab.dataset.tier))));
+  input?.addEventListener('input', () => {
+    targetActivity = Math.min(3, .35 + input.value.length / 45);
+    showActivity('LOCAL SIMULATION / RIPPLE INTENSITY ' + Math.round(targetActivity * 33) + '%');
+  });
+  form?.addEventListener('submit', event => {
+    event.preventDefault();
+    if (fallbackReason) { showActivity(); return; }
+    targetActivity = 3;
+    showActivity('LOCAL SIMULATION / RIPPLE REGISTERED');
+    setTimeout(() => showActivity('LOCAL SIMULATION / NO PROMPT IS SENT'), 1400);
+  });
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' });
   if (!gl) {
-    canvas.hidden = true;
-    activityLabel.textContent = 'STATIC FALLBACK / WEBGL UNAVAILABLE';
+    staticFallback('WEBGL UNAVAILABLE');
     return;
   }
   const vertexSource = [
@@ -246,9 +279,9 @@ document.getElementById('save-launch').addEventListener('click', async () => {
   }
   const vertex = shader(gl.VERTEX_SHADER, vertexSource), fragment = shader(gl.FRAGMENT_SHADER, fragmentSource);
   const program = gl.createProgram();
-  if (!vertex || !fragment || !program) { canvas.hidden = true; activityLabel.textContent = 'STATIC FALLBACK / SHADER UNAVAILABLE'; return; }
+  if (!vertex || !fragment || !program) { staticFallback('SHADER UNAVAILABLE'); return; }
   gl.attachShader(program, vertex); gl.attachShader(program, fragment); gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { canvas.hidden = true; activityLabel.textContent = 'STATIC FALLBACK / SHADER UNAVAILABLE'; return; }
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { staticFallback('SHADER UNAVAILABLE'); return; }
   gl.useProgram(program);
   const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
@@ -377,16 +410,6 @@ document.getElementById('save-launch').addEventListener('click', async () => {
       gl.useProgram(program);
     }
   }
-  function setTier(next) {
-    tier = next;
-    section.dataset.tier = String(tier);
-    tabs.forEach(tab => { const active = Number(tab.dataset.tier) === tier; tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active)); });
-    const current = labels[tier]; label.textContent = current[0]; value.textContent = current[1];
-    targetActivity = Math.max(targetActivity, tier * .45);
-  }
-  tabs.forEach(tab => tab.addEventListener('click', () => setTier(Number(tab.dataset.tier))));
-  input?.addEventListener('input', () => { targetActivity = Math.min(3, .35 + input.value.length / 45); activityLabel.textContent = 'LOCAL SIMULATION / RIPPLE INTENSITY ' + Math.round(targetActivity * 33) + '%'; });
-  form?.addEventListener('submit', event => { event.preventDefault(); targetActivity = 3; activityLabel.textContent = 'LOCAL SIMULATION / RIPPLE REGISTERED'; setTimeout(() => { activityLabel.textContent = 'LOCAL SIMULATION / NO PROMPT IS SENT'; }, 1400); });
   const voiceButton = document.getElementById('voice-command');
   const voiceState = document.getElementById('voice-state');
   const voiceHelp = document.getElementById('voice-help');

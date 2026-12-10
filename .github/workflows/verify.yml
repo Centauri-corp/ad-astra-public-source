@@ -17,6 +17,37 @@ jobs:
         run: npm test
       - name: Check release boundary and route configuration
         run: npm run check
+  intelligence-fallback-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --init --shm-size=1g
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact source and run local renderer failure regressions
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm install --prefix "$RUNNER_TEMP/fallback-browser-tooling" --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/fallback-browser-tooling/node_modules"
+          node -e 'require("node:fs").accessSync(require("playwright").chromium.executablePath(), require("node:fs").constants.X_OK)'
+          AD_ASTRA_BROWSER_EVIDENCE="$RUNNER_TEMP/fallback-browser-evidence" node scripts/intelligence-fallback-browser.cjs
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: intelligence-fallback-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fallback-browser-evidence/
+          if-no-files-found: error
+          retention-days: 14
 # Production remains manual: stage on the exact team/project, run real Redis
 # acceptance during the Vercel build, verify the deployment, then promote.
 # Do not add deployment credentials until repository protections are configured.
