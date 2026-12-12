@@ -1,6 +1,10 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..');
+const {validateDeploymentTarget}=require('../lib/graphics-deployment-target.cjs');
+const {validateGraphicsArtifacts}=require('../lib/graphics-release-integrity.cjs');
+const target=validateDeploymentTarget(process.env);
+const graphics=validateGraphicsArtifacts({root,requireProductionAcceptance:target.requireProductionAcceptance||process.argv.includes('--production')});
 const catalog=require('../lib/model-catalog');
 assert.equal(catalog.MODELS.length,1);
 assert.deepEqual(catalog.MODELS.map(m=>m.id),['astra-lumen']);
@@ -8,8 +12,6 @@ assert.equal(catalog.MARKET_PROFILES.length,24);
 assert.equal(new Set(catalog.MARKET_PROFILES.map(profile=>profile.id)).size,catalog.MARKET_PROFILES.length);
 for(const profile of catalog.MARKET_PROFILES){assert.ok(/^Astra /.test(profile.name),`Market profile name missing Astra prefix: ${profile.id}`);}
 function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);}
-if(process.env.VERCEL_PROJECT_ID)assert.equal(process.env.VERCEL_PROJECT_ID,'prj_p5ZKa0UsRpxtNU6hdNzvHvhZuOOc');
-if(process.env.VERCEL_ORG_ID)assert.equal(process.env.VERCEL_ORG_ID,'team_Sth5QRQV27xdek3gwROdfjSJ');
 const files=walk(path.join(root,'public'));
 for(const f of files){
  const rel=path.relative(path.join(root,'public'),f).replaceAll('\\','/');
@@ -78,4 +80,4 @@ assert.ok(microgrids.includes('20FT / TACTICAL MICRO-POD')&&microgrids.includes(
 assert.ok(microgrids.includes('Neither footprint bypasses municipal permission'));
 assert.ok(microgrids.includes('selenium interlayer')&&microgrids.includes('pressure-vessel safety case'));
 assert.ok(pricing.includes('For individuals')&&pricing.includes('For organizations')&&pricing.includes('No payment is requested'));
-console.log('AD_ASTRA_STATIC_RELEASE_PASS publicFiles='+files.length+' film=withheld approvedRoutes='+evidence.approvedRoutes.length+' privacy=passed');
+console.log('AD_ASTRA_STATIC_PREVIEW_CHECK_PASS publicFiles='+files.length+' graphicsAssets='+graphics.assetCount+' graphicsDigest='+graphics.artifactDigest+' publicOutputDigest='+graphics.publicOutputDigest+' target='+target.mode+' productionAccepted=false film=withheld approvedRoutes='+evidence.approvedRoutes.length+' privacy=passed');

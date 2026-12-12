@@ -17,6 +17,7 @@ jobs:
         run: npm test
       - name: Check release boundary and route configuration
         run: npm run check
-# Production remains manual: stage on the exact team/project, run real Redis
-# acceptance during the Vercel build, verify the deployment, then promote.
+# Production is held: source checks cannot provide graphics acceptance.
+# Stage only on the canonical preview project/team and verify exact bytes.
+# Promotion requires a trusted public-graphics adapter and accepted evidence.
 # Do not add deployment credentials until repository protections are configured.

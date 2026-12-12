@@ -1,0 +1,317 @@
+{
+  "schema": "ad-astra/graphics-artifacts/v1",
+  "inventorySourceCommit": "6fe7aba6c1a4f5835856d6c2efba2f1329f8f668",
+  "scope": "public-visual-resources",
+  "publicVisualManifest": {
+    "path": "/assets/visual-manifest.json",
+    "sha256": "702caa274ac240e10ab8306071781263c6845f4410190b152da4f321794d0bd3"
+  },
+  "assets": [
+    {
+      "id": "ad-astra-horizon-motion",
+      "path": "/assets/ad-astra-horizon-motion.mp4",
+      "kind": "video",
+      "bytes": 4603640,
+      "sha256": "7982f2f606f67ce1fda84adbdb91f259ffeb9ca99ab5f806a3a7eaf1507bb925",
+      "publicManifestId": null,
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "ad-astra-horizon-motion-captions",
+      "path": "/assets/ad-astra-horizon-motion.vtt",
+      "kind": "caption",
+      "bytes": 254,
+      "sha256": "5b7e2bee4f9f0c4563825cffb59ebb56bc90690e4b8f79b6250adc5a1fda0173",
+      "publicManifestId": null,
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "ad-astra-logo-transparent",
+      "path": "/assets/ad-astra-logo-transparent.png",
+      "kind": "image",
+      "bytes": 400252,
+      "sha256": "8bbd03257942401d0d7d04fd6e070f62fcbb805fb12a29ffc3798a36599918cc",
+      "publicManifestId": "ad-astra-logo-transparent",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "ad-astra-runway-horizon-poster",
+      "path": "/assets/ad-astra-runway-horizon-poster.jpg",
+      "kind": "image",
+      "bytes": 97839,
+      "sha256": "b61d6821b401159fabc3c9c564540225654621a6d22f97e04e6f99b1dad5839e",
+      "publicManifestId": "ad-astra-runway-horizon-poster",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "ad-astra-runway-orbital-motion",
+      "path": "/assets/ad-astra-runway-orbital-motion.mp4",
+      "kind": "video",
+      "bytes": 6890827,
+      "sha256": "3d80d3c0871884ae4d56c7be36ba4e7c60a5668591ef6b517d4d8b7f4ad1d3ac",
+      "publicManifestId": null,
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "ad-astra-runway-orbital-motion-captions",
+      "path": "/assets/ad-astra-runway-orbital-motion.vtt",
+      "kind": "caption",
+      "bytes": 265,
+      "sha256": "ceae3fb9b07c63e271243b933107e493088300faa9d2dd107f82e815b8fe786a",
+      "publicManifestId": null,
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "ad-astra-runway-orbital-poster",
+      "path": "/assets/ad-astra-runway-orbital-poster.jpg",
+      "kind": "image",
+      "bytes": 57667,
+      "sha256": "454145ffc44572c03751039702d4e436acdd91b2108d1ecf425fe9e02dce8585",
+      "publicManifestId": "ad-astra-runway-orbital-poster",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "adobe-curiosity",
+      "path": "/assets/adobe-curiosity.jpg",
+      "kind": "image",
+      "bytes": 389921,
+      "sha256": "baf8df60f77ee5744a5f77f2cfc58e8f45e94f5f1139c01600c4eb60fc175542",
+      "publicManifestId": "adobe-curiosity",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "adobe-horizon",
+      "path": "/assets/adobe-horizon.jpg",
+      "kind": "image",
+      "bytes": 213219,
+      "sha256": "f4b56c712dd45e6bf814c9e1048e7fc199c6391aa319ba49cd6eeb8b67055627",
+      "publicManifestId": "adobe-horizon",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "astra-lumen-neural-brain",
+      "path": "/assets/astra-lumen-neural-brain.png",
+      "kind": "image",
+      "bytes": 2017700,
+      "sha256": "89a362f8460fa88703189c23926006629f595ada14598f4300d2725ce34f2578",
+      "publicManifestId": "astra-lumen-neural-brain",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "astra-lumen-neural-concierge",
+      "path": "/assets/astra-lumen-neural-concierge.png",
+      "kind": "image",
+      "bytes": 2004414,
+      "sha256": "37b138dddd78d27c62533cc4a466f562d14be431a56e47afd50491a1956312bf",
+      "publicManifestId": "astra-lumen-neural-concierge",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "astra-lumen-neural-horizon",
+      "path": "/assets/astra-lumen-neural-horizon.png",
+      "kind": "image",
+      "bytes": 2682226,
+      "sha256": "fb434157e453bd461a4e2f9a067d2812bf4c97f45142c9dedcf6352bdbf176d3",
+      "publicManifestId": "astra-lumen-neural-horizon",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "astra-lumen-neural-profile-canvas-mobile",
+      "path": "/assets/astra-lumen-neural-profile-canvas-mobile.png",
+      "kind": "image",
+      "bytes": 208292,
+      "sha256": "fcc09ab707b05d56de0a9b9fdf29f95469bed583d1bb4362a9dcadce9cc645a7",
+      "publicManifestId": "astra-lumen-neural-profile-canvas-mobile",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "astra-lumen-neural-profile-canvas",
+      "path": "/assets/astra-lumen-neural-profile-canvas.png",
+      "kind": "image",
+      "bytes": 419442,
+      "sha256": "df461e51f8e383a2a2b0bbeb2a058ca3b61a418b398b4ef366603187028fc607",
+      "publicManifestId": "astra-lumen-neural-profile-canvas",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "astra-lumen-neural-profile",
+      "path": "/assets/astra-lumen-neural-profile.png",
+      "kind": "image",
+      "bytes": 2635014,
+      "sha256": "3c1dc5d7a6ba184189a959b35f76cb0aebdb216ce214c28585c4e64d34b1d68e",
+      "publicManifestId": "astra-lumen-neural-profile",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "astra-polaris-platform-mockup",
+      "path": "/assets/astra-polaris-platform-mockup.png",
+      "kind": "image",
+      "bytes": 2065547,
+      "sha256": "dee732442551a015eaeaf29ee7ab99a996edfe0605e0c281102fbfe17a3fb38d",
+      "publicManifestId": "astra-polaris-platform-mockup",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "runway-curiosity-notes",
+      "path": "/assets/runway-curiosity-notes.jpg",
+      "kind": "image",
+      "bytes": 149477,
+      "sha256": "ddce7b38ddfbf7dfcca273180c79bc7c1a76c42f03cd96f0e776857291ed8dd2",
+      "publicManifestId": "runway-curiosity-notes",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    },
+    {
+      "id": "runway-orbital-intelligence",
+      "path": "/assets/runway-orbital-intelligence.jpg",
+      "kind": "image",
+      "bytes": 66181,
+      "sha256": "465694e51845fc462f818ea144460f086f3a8c194bdaccb1eab88967ccaf5212",
+      "publicManifestId": "runway-orbital-intelligence",
+      "provenance": {
+        "status": "unverified",
+        "source": null,
+        "rights": null
+      },
+      "acceptance": {
+        "status": "unverified",
+        "receipt": null
+      }
+    }
+  ]
+}
