@@ -1,7 +1,9 @@
 'use strict';
-const {test,beforeEach,after}=require('node:test'), assert=require('node:assert/strict'), crypto=require('node:crypto'), vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const {test,beforeEach,afterEach,after}=require('node:test'), assert=require('node:assert/strict'), crypto=require('node:crypto'), vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const ask=require('../api/ask'),workspaceHandler=require('../api/workspace'),status=require('../api/status'),auth=require('../lib/auth'),quota=require('../lib/quota'),gates=require('../lib/release-gates');
 const models=require('../api/models'),catalog=require('../lib/model-catalog'),bridge=require('../lib/customer-workspace');
+const {installSyntheticProduction}=require('./fixtures/synthetic-workspace-transport.cjs');
+let restoreTransport=()=>{};
 const originalEnv={...process.env},originalFetch=global.fetch;
 const pair=crypto.generateKeyPairSync('rsa',{modulusLength:2048});
 const jwk={...pair.publicKey.export({format:'jwk'}),kid:'test-key',use:'sig',alg:'RS256'};
@@ -27,6 +29,7 @@ function runReply(body){
 }
 const actions=()=>calls.filter(call=>call.url.endsWith('/astra-customer-workspace-production')).map(call=>JSON.parse(call.options.body).action);
 beforeEach(()=>{
+ restoreTransport=installSyntheticProduction();
  for(const key of Object.keys(process.env))if(!(key in originalEnv))delete process.env[key];
  Object.assign(process.env,originalEnv,{AD_ASTRA_ACCESS_MODE:'authenticated',AD_ASTRA_AUTH_ISSUER:'https://clerk.adastra.global',AD_ASTRA_AUTH_JWKS_URL:'https://clerk.adastra.global/.well-known/jwks.json',AD_ASTRA_AUTH_AUDIENCE:'ad-astra-workspace',AD_ASTRA_DAILY_BUDGET_MICRO_USD:'10000000',KV_REST_API_URL:'https://redis.invalid',KV_REST_API_TOKEN:'synthetic-test-only',VERCEL_ENV:'production',AD_ASTRA_SUBSCRIPTION_ENVIRONMENT:'production',AD_ASTRA_CUSTOMER_RUNTIME_ENABLED:'true',AD_ASTRA_CUSTOMER_WORKSPACE_SECRET:'synthetic-test-only-bridge-secret-000000'});
  for(const flag of gates.FLAGS)process.env[flag]='true';
@@ -55,8 +58,9 @@ beforeEach(()=>{
   throw Error('Unexpected external destination');
  };
 });
+afterEach(()=>restoreTransport());
 after(()=>{global.fetch=originalFetch;for(const k of Object.keys(process.env))if(!(k in originalEnv))delete process.env[k];Object.assign(process.env,originalEnv);});
-test('signed recovery and quota precede one bounded canonical run, without public model credentials',async()=>{
+test('synthetic admitted transport: signed recovery and quota precede one bounded canonical run, without public model credentials',async()=>{
  const r=await request();assert.equal(r.statusCode,200);assert.equal(r.headers['cache-control'],'no-store');
  const quotaIndex=calls.findIndex(c=>c.url==='https://redis.invalid');
  const runIndex=calls.findIndex(c=>c.options && c.url.endsWith('/astra-customer-workspace-production') && JSON.parse(c.options.body).action==='run');
