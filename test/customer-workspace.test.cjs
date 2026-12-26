@@ -2,6 +2,8 @@
 const {test,beforeEach,after}=require('node:test');
 const assert=require('node:assert/strict');
 const bridge=require('../lib/customer-workspace');
+// Protocol tests use one explicit synthetic transport, not the deployed bridge.
+const fixtureCall=bridge.createWorkspaceTransport(()=>({environment:'production',secret:'synthetic-bridge-secret-only-00000000',url:'https://synthetic-workspace.invalid/fixture'}));
 const {createClient}=require('../public/workspace/client');
 const originalFetch=global.fetch,originalEnv={...process.env};
 const id='11111111-1111-4111-8111-111111111111',requestId='22222222-2222-4222-8222-222222222222',cursor='33333333-3333-7333-8333-333333333333';
@@ -24,17 +26,17 @@ beforeEach(()=>{
 after(()=>{global.fetch=originalFetch;for(const key of Object.keys(process.env))if(!(key in originalEnv))delete process.env[key];Object.assign(process.env,originalEnv);});
 test('all three Life journeys use the same fixed server bridge and publish only customer-safe saved results',async()=>{
  for(const productId of Object.keys(inputs)) {
-  const result=await bridge.call({action:'run',productId,input:inputs[productId]},'signed-clerk-token','request-key-0001');
+  const result=await fixtureCall({action:'run',productId,input:inputs[productId]},'signed-clerk-token','request-key-0001');
   assert.equal(result.status,200);assert.equal(result.body.session.productId,productId);assert.deepEqual(result.body.session.turns[0].input,inputs[productId]);
   assert.ok(!JSON.stringify(result.body).includes('private-extra'));
-  const sent=calls.at(-1);assert.equal(sent.url,'https://wewznejqpnsmiwkbozgw.supabase.co/functions/v1/astra-customer-workspace-production');
+  const sent=calls.at(-1);assert.equal(sent.url,'https://synthetic-workspace.invalid/fixture');
   assert.equal(sent.options.headers.Authorization,'Bearer signed-clerk-token');assert.equal(sent.options.headers['Idempotency-Key'],'request-key-0001');
   assert.equal(sent.options.redirect,'error');assert.equal(sent.options.cache,'no-store');assert.ok(sent.options.signal);
  }
 });
 test('read pagination keeps the owned session identity and accepts version7 cursors without executing work',async()=>{
  global.fetch=async(url,options)=>{calls.push({url,options});const data=saved();data.session.nextCursor=cursor;return Response.json(data);};
- const result=await bridge.call({action:'get',sessionId:id,before:cursor},'signed-token');
+ const result=await fixtureCall({action:'get',sessionId:id,before:cursor},'signed-token');
  assert.equal(result.body.session.nextCursor,cursor);
  assert.deepEqual(JSON.parse(calls[0].options.body),{protocol:bridge.PROTOCOL,action:'get',sessionId:id,before:cursor});
  assert.equal(calls[0].options.headers['Idempotency-Key'],undefined);
@@ -50,25 +52,25 @@ test('malformed, inconsistent and unsafe retained outputs are rejected at the pu
   data=>{data.session.nextCursor='bad-cursor';},data=>{data.session.turns.push(copy(data.session.turns[0]));},
   data=>{data.status='failed';},data=>{data.requestId=cursor;},
  ];
- for(const mutate of changes){const data=saved();mutate(data);global.fetch=async()=>Response.json(data);await assert.rejects(bridge.call({action:'run',sessionId:id,productId:'day',input:inputs.day},'signed-token','request-key-0001'));}
+ for(const mutate of changes){const data=saved();mutate(data);global.fetch=async()=>Response.json(data);await assert.rejects(fixtureCall({action:'run',sessionId:id,productId:'day',input:inputs.day},'signed-token','request-key-0001'));}
  const data=saved();data.session.turns=Array.from({length:11},(_,i)=>({...data.session.turns[0],requestId:`00000000-0000-4000-8000-${String(i).padStart(12,'0')}`}));
- global.fetch=async()=>Response.json(data);await assert.rejects(bridge.call({action:'get',sessionId:id},'signed-token'));
+ global.fetch=async()=>Response.json(data);await assert.rejects(fixtureCall({action:'get',sessionId:id},'signed-token'));
 });
 test('transport status distinguishes pending from a completed or failed saved attempt',async()=>{
  global.fetch=async()=>Response.json(saved('day','pending'),{status:202});
- const pending=await bridge.call({action:'recover',productId:'day',input:inputs.day},'signed-token','request-key-0001');assert.equal(pending.body.status,'pending');assert.equal(pending.status,202);
+ const pending=await fixtureCall({action:'recover',productId:'day',input:inputs.day},'signed-token','request-key-0001');assert.equal(pending.body.status,'pending');assert.equal(pending.status,202);
  global.fetch=async()=>Response.json(saved('day','pending'));
- await assert.rejects(bridge.call({action:'run',productId:'day',input:inputs.day},'signed-token','request-key-0001'));
+ await assert.rejects(fixtureCall({action:'run',productId:'day',input:inputs.day},'signed-token','request-key-0001'));
  global.fetch=async()=>Response.json(saved(),{status:202});
- await assert.rejects(bridge.call({action:'recover',productId:'day',input:inputs.day},'signed-token','request-key-0001'));
+ await assert.rejects(fixtureCall({action:'recover',productId:'day',input:inputs.day},'signed-token','request-key-0001'));
  global.fetch=async()=>Response.json(saved('day','failed'));
- const failed=await bridge.call({action:'recover',productId:'day',input:inputs.day},'signed-token','request-key-0001');assert.equal(failed.body.status,'failed');
+ const failed=await fixtureCall({action:'recover',productId:'day',input:inputs.day},'signed-token','request-key-0001');assert.equal(failed.body.status,'failed');
 });
 test('response parsing supports a full Unicode history page and rejects oversized or invalid transport data',async()=>{
  const data=saved(),template=data.session.turns[0];
  data.session.turns=Array.from({length:10},(_,i)=>({...template,requestId:`00000000-0000-4000-8000-${String(i).padStart(12,'0')}`,answer:'星'.repeat(12000)}));
  global.fetch=async()=>Response.json(data);
- const result=await bridge.call({action:'get',sessionId:id},'signed-token');assert.equal(result.body.session.turns.length,10);assert.equal(result.body.session.turns[9].answer.length,12000);
+ const result=await fixtureCall({action:'get',sessionId:id},'signed-token');assert.equal(result.body.session.turns.length,10);assert.equal(result.body.session.turns[9].answer.length,12000);
  let cancelled=false;
  const stream=new ReadableStream({start(controller){controller.enqueue(new Uint8Array(bridge.MAX_RESPONSE+1));},cancel(){cancelled=true;}});
  await assert.rejects(bridge.boundedJson(new Response(stream,{headers:{'Content-Type':'application/json'}})));assert.equal(cancelled,true);
@@ -77,9 +79,9 @@ test('response parsing supports a full Unicode history page and rejects oversize
 });
 test('untrusted error details and expired deadlines cannot trigger another backend operation',async()=>{
  global.fetch=async(url,options)=>{calls.push({url,options});return Response.json({error:'idempotency_conflict',token:'private-extra'},{status:409});};
- const conflict=await bridge.call({action:'recover',productId:'day',input:inputs.day},'signed-token','request-key-0001');assert.deepEqual(conflict,{status:409,body:{error:'idempotency_conflict'}});assert.equal(calls.length,1);
- await assert.rejects(bridge.call({action:'run',productId:'day',input:inputs.day},'signed-token','request-key-0001',{deadline:Date.now()-1}));assert.equal(calls.length,1);
- for(const body of [{action:'run',productId:'day',input:inputs.day,question:''},{action:'run',productId:'day',input:inputs.day,question:'   '},{action:'run',productId:'day',input:{...inputs.day,provider:'browser-choice'}}])await assert.rejects(bridge.call(body,'signed-token','request-key-0001'));
+ const conflict=await fixtureCall({action:'recover',productId:'day',input:inputs.day},'signed-token','request-key-0001');assert.deepEqual(conflict,{status:409,body:{error:'idempotency_conflict'}});assert.equal(calls.length,1);
+ await assert.rejects(fixtureCall({action:'run',productId:'day',input:inputs.day},'signed-token','request-key-0001',{deadline:Date.now()-1}));assert.equal(calls.length,1);
+ for(const body of [{action:'run',productId:'day',input:inputs.day,question:''},{action:'run',productId:'day',input:inputs.day,question:'   '},{action:'run',productId:'day',input:{...inputs.day,provider:'browser-choice'}}])await assert.rejects(fixtureCall(body,'signed-token','request-key-0001'));
  assert.equal(calls.length,1);
 });
 function clientFixture(fetchImpl) {
@@ -95,7 +97,7 @@ test('governed backend errors keep actionable customer meanings without exposing
   ['customer_execution_failed',503,'customer_execution_failed'],['model_policy_unavailable',503,'workspace_unavailable'],
  ]){
   global.fetch=async()=>Response.json({error:remote,provider:'private-provider-detail',debug:'private-extra'},{status});
-  const result=await bridge.call({action:'recover',productId:'day',input:inputs.day},'signed-token','request-key-0001');
+  const result=await fixtureCall({action:'recover',productId:'day',input:inputs.day},'signed-token','request-key-0001');
   assert.deepEqual(result,{status,body:{error:expected}});
  }
 });
@@ -151,3 +153,12 @@ test('missing recovery and conflicting payload errors never make the browser res
  assert.equal(received.length,2);assert.equal(JSON.parse(received[1].body).action,'recover');assert.equal(fixture.client.hasPending(),true);
 });
 
+
+test('deployed bridge cannot select historical, reserved or unadmitted workspace in any environment',async()=>{
+  for(const env of ['production','development']) {
+    process.env.AD_ASTRA_SUBSCRIPTION_ENVIRONMENT=env;
+    for(const body of [{action:'status'},{action:'get',sessionId:id},{action:'recover',productId:'day',input:inputs.day},{action:'run',productId:'day',input:inputs.day}])
+      await assert.rejects(bridge.call(body,'signed-token','request-key-0001'),/workspace_unavailable/);
+  }
+  assert.equal(calls.length,0);
+});
