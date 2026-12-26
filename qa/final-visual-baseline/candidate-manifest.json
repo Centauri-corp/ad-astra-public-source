@@ -1,8 +1,8 @@
 {
   "schema": "ad-astra/private-graphics-candidate/v1",
-  "classification": "FINAL PRIVATE CREATIVE BASELINE / QA ONLY",
-  "sourceReference": "Ad-astra-global/ad-astra-public-source recovered #98 head 137618e93e3b25dbc22dfa5c8444eae8d2402567 (canonical roster/core/interfaces; new visual baseline)",
-  "baselinePrivatePackage": "libfile_0820f29111b48191a8067ad1f41ad486",
+  "classification": "FLIGHTLINE PRIVATE CREATIVE BASELINE / QA ONLY",
+  "sourceReference": "Ad-astra-global/ad-astra-public-source #101 099ae77da0db0963d8cfca36e0113325aafc0738; Flightline forward-only QA candidate",
+  "baselinePrivatePackage": "libfile_77d9c251c2388191a8c3340ca387a00e",
   "coreContractSha256": "702a4483c1efb6da4ea72df906730f2a77db745f48ca489fccd3662d2cf99822",
   "retainedExactBrowserFiles": {
     "scene-atlas.js": "ef48be13ce098e746c72b5ab1a56722ce6b77b3e1a4345852306b22bf8efefad",
@@ -432,6 +432,21 @@
       "bytes": 166086
     },
     {
+      "path": "assets/homepage-cinematic-poster.jpg",
+      "sha256": "7bff181f933527233d22223fd525209a2fe500ffcefda53daaf6d147f3cfe746",
+      "bytes": 137725
+    },
+    {
+      "path": "assets/homepage-cinematic.mp4",
+      "sha256": "6043a4834e8e4b22e250e090bd39e601813ebb077dc9b6cc0924725bd1f6e3cf",
+      "bytes": 4535058
+    },
+    {
+      "path": "assets/homepage-cinematic.vtt",
+      "sha256": "8605e7a7fc4bcfcfc9697269bdba09a0fe90f14fc3f00fd50f34302b6db6a249",
+      "bytes": 696
+    },
+    {
       "path": "assets/human-spectrum.webp",
       "sha256": "5480013757eca57b9f833d0155dec770b91030b2221c7d65e1904999872dee41",
       "bytes": 108068
@@ -502,9 +517,19 @@
       "bytes": 2645
     },
     {
+      "path": "expedition.css",
+      "sha256": "e8f8e4b55dfd7e9e662cec7bdd9da3c35f6f920ae2c28608336a961cd6d2125d",
+      "bytes": 7927
+    },
+    {
       "path": "film/index.html",
-      "sha256": "df8c8d7af31ada6ca5181b0d93e34271386c165a0655295cbc24c2f256f336b0",
-      "bytes": 3005
+      "sha256": "65f88d4c17bce0f24feee988982921366676ab6a14a9e375a9946febf6f90203",
+      "bytes": 3060
+    },
+    {
+      "path": "fonts/barlow-condensed-OFL.txt",
+      "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f",
+      "bytes": 4377
     },
     {
       "path": "fonts/BarlowCondensed_400Regular.ttf",
@@ -517,9 +542,19 @@
       "bytes": 104316
     },
     {
+      "path": "fonts/dm-mono-OFL.txt",
+      "sha256": "2bada5ea45c3c63b7f1ea1f88ce9672c9e4f0c42b2c3b7378949084fe55a3066",
+      "bytes": 4484
+    },
+    {
       "path": "fonts/DMMono_400Regular.ttf",
       "sha256": "f98ada968dc3b6b2c08d3f5caaf266977df0bfe0929372b93df5a06cf2ace450",
       "bytes": 48852
+    },
+    {
+      "path": "fonts/space-grotesk-OFL.txt",
+      "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+      "bytes": 4495
     },
     {
       "path": "fonts/SpaceGrotesk_400Regular.ttf",
@@ -530,21 +565,6 @@
       "path": "fonts/SpaceGrotesk_700Bold.ttf",
       "sha256": "8fb63865c6afd083723dc1775548306b7751f20397bebcb79646032c598c81b9",
       "bytes": 86516
-    },
-    {
-      "path": "fonts/barlow-condensed-OFL.txt",
-      "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f",
-      "bytes": 4377
-    },
-    {
-      "path": "fonts/dm-mono-OFL.txt",
-      "sha256": "2bada5ea45c3c63b7f1ea1f88ce9672c9e4f0c42b2c3b7378949084fe55a3066",
-      "bytes": 4484
-    },
-    {
-      "path": "fonts/space-grotesk-OFL.txt",
-      "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
-      "bytes": 4495
     },
     {
       "path": "graphics/adapters/design-b-webgl2.js",
@@ -558,8 +578,13 @@
     },
     {
       "path": "graphics/adapters/webgl2-scene-renderer.js",
-      "sha256": "c58b22598b5975790e6ab105c65c0267b1945e20a141c58eba48cdb9ee8d0be9",
-      "bytes": 4766
+      "sha256": "9d803855ca807bfef2ce767979a2b5016ce65bb9db0c9b2a520e81f799ee4dd0",
+      "bytes": 6017
+    },
+    {
+      "path": "graphics/expedition-journey.js",
+      "sha256": "9cb3fec7e77da14bff8c03a12ebdd6f96b21a5971e4349219c5adbd3eb70aec3",
+      "bytes": 2541
     },
     {
       "path": "graphics/journey-runtime.js",
@@ -603,8 +628,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "85c73548b657ba78f1e850031776c5d44c8464135303f991eaf59410509fb692",
-      "bytes": 77019
+      "sha256": "bc164abbd480f9f45699ded85252605de94c406b0e060e0bd8798404d06e2b9b",
+      "bytes": 76388
     },
     {
       "path": "integrated.css",
@@ -770,6 +795,11 @@
       "path": "workspace/index.html",
       "sha256": "c9e960f219769d70f1244323e27d71785dd2ef374d20229233e45abfde9d5c93",
       "bytes": 3018
+    },
+    {
+      "path": "flightline.css",
+      "sha256": "63d892e85bce736ae4a825b7ddefed29096cf9c01980f8691290be397d814fa1",
+      "bytes": 7693
     }
   ]
 }

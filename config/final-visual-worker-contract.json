@@ -3,15 +3,27 @@
   "assignment": "native-production-evolution-worker.graphics-visual-qualification",
   "owner": "Ad Astra Global",
   "sourceRepository": "Ad-astra-global/ad-astra-public-source",
-  "sourceCandidateParent": "137618e93e3b25dbc22dfa5c8444eae8d2402567",
-  "visualCandidateDigest": "7b9ec5525d538adece6e5989ade7f27e6b136ced62044b6e25118632853ce74d",
+  "sourceCandidateParent": "099ae77da0db0963d8cfca36e0113325aafc0738",
+  "visualCandidateDigest": "e066621c7dd8443e8cd8e26afc43e12b78c2a76a151745989a9a801acd3db46e",
   "requiredWorkerSource": "Ad-astra-global/ad-astra-internal-source",
   "workerHostedBinding": null,
   "schedulerRegistered": false,
   "signedAdmission": false,
   "executionEnabled": false,
   "localReadOnlyQualifier": "node scripts/qualify-final-visual-worker.cjs",
-  "allowedAfterHostedAcceptance": ["asset-provenance-hash-check", "route-visual-regression", "graphics-device-performance-receipt", "propose-corrective-source-draft"],
-  "forbidden": ["automatic-publication", "production-promotion", "customer-data-access", "payment-or-provider-execution", "unapproved-source-write", "unapproved-spending"],
+  "allowedAfterHostedAcceptance": [
+    "asset-provenance-hash-check",
+    "route-visual-regression",
+    "graphics-device-performance-receipt",
+    "propose-corrective-source-draft"
+  ],
+  "forbidden": [
+    "automatic-publication",
+    "production-promotion",
+    "customer-data-access",
+    "payment-or-provider-execution",
+    "unapproved-source-write",
+    "unapproved-spending"
+  ],
   "productionAccepted": false
 }
