@@ -84,5 +84,98 @@
     "durationSeconds": 18,
     "sound": "original nonmusical atmospheric sweep, revised duration"
   },
-  "source": "new original AI-created concept artwork generated for Ad Astra (not actual photographs, telemetry, or real-time render). Rights and originality are subject to independent clearance. No external artwork fetched."
+  "source": "new original AI-created concept artwork generated for Ad Astra (not actual photographs, telemetry, or real-time render). Rights and originality are subject to independent clearance. No external artwork fetched.",
+  "flightlineFilm": {
+    "classification": "original silent seven-system local concept film; independent rights review required",
+    "sourceRevision": "099ae77da0db0963d8cfca36e0113325aafc0738",
+    "retainedPriorFilm": {
+      "sha256": "f59142149839c1ba8574c3201a3987483211c0cbc10481eb24461533ef96427e",
+      "durationSeconds": 18,
+      "sound": "original nonmusical atmospheric sweep, revised duration"
+    },
+    "delivery": "assets/homepage-cinematic.mp4",
+    "sha256": "6043a4834e8e4b22e250e090bd39e601813ebb077dc9b6cc0924725bd1f6e3cf",
+    "poster": "assets/homepage-cinematic-poster.jpg",
+    "posterSha256": "7bff181f933527233d22223fd525209a2fe500ffcefda53daaf6d147f3cfe746",
+    "captions": "assets/homepage-cinematic.vtt",
+    "captionsSha256": "8605e7a7fc4bcfcfc9697269bdba09a0fe90f14fc3f00fd50f34302b6db6a249",
+    "renderReceipt": {
+      "source": "PR #101 retained exact scene atlas, geometry and GLSL, offline export adapter; not production runtime",
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "frames": 336,
+      "durationSeconds": 14,
+      "encodedBytes": 4535058,
+      "renderer": "WebGL2 high-performance request; physical browser GPU attribution unverified",
+      "systems": [
+        {
+          "system": "cosmic-atlas",
+          "triangles": 8032,
+          "draws": 48
+        },
+        {
+          "system": "neural-field",
+          "triangles": 23000,
+          "draws": 48
+        },
+        {
+          "system": "temporal-flow",
+          "triangles": 6396,
+          "draws": 48
+        },
+        {
+          "system": "knowledge-graph",
+          "triangles": 11680,
+          "draws": 48
+        },
+        {
+          "system": "industrial-twin",
+          "triangles": 3140,
+          "draws": 48
+        },
+        {
+          "system": "data-landscape",
+          "triangles": 3072,
+          "draws": 48
+        },
+        {
+          "system": "scientific-field",
+          "triangles": 6304,
+          "draws": 48
+        }
+      ],
+      "renderSeconds": 1.814,
+      "audio": "silent"
+    },
+    "sourceVerification": [
+      {
+        "file": "graphics\\scene-atlas.js",
+        "sha256": "EF48BE13CE098E746C72B5AB1A56722CE6B77B3E1A4345852306B22BF8EFEFAD",
+        "exactMatch": true
+      },
+      {
+        "file": "graphics\\realism-geometry.js",
+        "sha256": "D6E2DCE08320AA9C7BC7B0AEE8155F5AD3675A702F2C99740FE070898AB633DA",
+        "exactMatch": true
+      },
+      {
+        "file": "graphics\\realism-shaders.js",
+        "sha256": "791D5F5CD15E14708CE32DBEB1D11E50395DFDFC3F856650F3377AEC19DF8FB7",
+        "exactMatch": true
+      },
+      {
+        "file": "graphics\\adapters\\gtx-webgl2.js",
+        "sha256": "55BAECDFC4CEBFE4DCA305E426AF08328FA3CDD6EE3A1C16075C20DF89A63AC4",
+        "exactMatch": true
+      }
+    ],
+    "rightsDisposition": "REVIEW_REQUIRED",
+    "releaseEligible": false
+  },
+  "layoutReference": {
+    "primary": "https://www.spacex.com/",
+    "quality": "https://www.dji.com/",
+    "scope": "layout and editorial principles only; no external source code, branding, artwork or media copied"
+  }
 }

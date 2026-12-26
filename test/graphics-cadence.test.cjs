@@ -37,6 +37,24 @@ test('QA WebGL2 preserves target cadence across real monitor refresh rates witho
  }
  console.log(JSON.stringify({classification:'deterministic callback and draw-submission fixture only; not presented FPS or hardware',results}));
 });
-test('slow callback rate cannot be inflated into a physical performance pass',async()=>{
- const r=await fixture(1,'cinematic',5000);assert.equal(r.rate,1);
+test('a sustained 1Hz submission stream downgrades then fails closed without a physical FPS claim',async()=>{
+ const {createSubmissionPacingGuard:make}=await load('adapters/webgl2-scene-renderer.js');
+ const g=make(55);let result,seen=[];
+ for(let i=0;i<=30;i++){result=g.observe(i*1000);seen.push(result);if(result.terminal)break;}
+ assert.equal(result.rate,1);assert.equal(result.quality,.5);assert.equal(result.terminal,true);assert.ok(seen.some(x=>x.quality===.75));
+ const stable=make(55);for(let i=0;i<=600;i++)result=stable.observe(i*1000/60);assert.equal(result.terminal,false);assert.equal(result.quality,1);assert.ok(result.rate>=55);
+});
+test('fallback actually stops the shared renderer and releases its GPU resources exactly once',async()=>{
+ const {createWebGL2SceneRenderer}=await load('adapters/webgl2-scene-renderer.js'),{PROFILES}=await load('profile-budgets.js');
+ const old={requestAnimationFrame:global.requestAnimationFrame,cancelAnimationFrame:global.cancelAnimationFrame,devicePixelRatio:global.devicePixelRatio};
+ let cb=null,draws=0,disposals=0,reasons=[];
+ const gl=new Proxy({NO_ERROR:0,MAX_VIEWPORT_DIMS:1,getParameter:()=>[8192,8192],getError:()=>0,drawArrays(){draws++;},deleteBuffer(){disposals++;},deleteProgram(){disposals++;},deleteShader(){disposals++;}},{get(t,k){return k in t?t[k]:()=>true;}});
+ try{
+  global.requestAnimationFrame=f=>{cb=f;return 1;};global.cancelAnimationFrame=()=>{cb=null;};global.devicePixelRatio=1;
+  const canvas={getContext:()=>gl,getBoundingClientRect:()=>({width:900,height:600}),dataset:{},width:1,height:1};
+  const renderer=createWebGL2SceneRenderer({canvas,scene:{system:'neural-field'},budget:PROFILES.cinematic,onFallback:r=>reasons.push(r)});
+  renderer.start();for(let i=0;i<=30&&cb;i++){const f=cb;cb=null;f(i*1000);}
+  assert.deepEqual(reasons,['FRAME_BUDGET_UNMET']);assert.equal(cb,null);assert.equal(disposals,4);assert.equal(canvas.dataset.submissionRate,'1.00');assert.equal(canvas.dataset.qualityScale,'0.5');
+  const completed=draws;renderer.dispose();renderer.start();assert.equal(cb,null);assert.equal(draws,completed);assert.equal(disposals,4);
+ }finally{for(const [k,v] of Object.entries(old)){if(v===undefined)delete global[k];else global[k]=v;}}
 });
