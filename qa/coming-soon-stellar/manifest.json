@@ -1,0 +1,62 @@
+[
+  {
+    "path": "assets/arrival.webp",
+    "bytes": 83124,
+    "sha256": "01bd911e169861914036550fc91a0b7d8a1344eca7cb1b8a4e9fa1918ae771f6"
+  },
+  {
+    "path": "assets/earth-to-stars.mp4",
+    "bytes": 4535058,
+    "sha256": "6043a4834e8e4b22e250e090bd39e601813ebb077dc9b6cc0924725bd1f6e3cf"
+  },
+  {
+    "path": "assets/film-poster.jpg",
+    "bytes": 137725,
+    "sha256": "7bff181f933527233d22223fd525209a2fe500ffcefda53daaf6d147f3cfe746"
+  },
+  {
+    "path": "assets/film.vtt",
+    "bytes": 696,
+    "sha256": "8605e7a7fc4bcfcfc9697269bdba09a0fe90f14fc3f00fd50f34302b6db6a249"
+  },
+  {
+    "path": "fonts/barlow-condensed-OFL.txt",
+    "bytes": 4377,
+    "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
+  },
+  {
+    "path": "fonts/BarlowCondensed_700Bold.ttf",
+    "bytes": 104316,
+    "sha256": "53550669f93c07de6221e051905462f862066459eb50148268b5628104a58a30"
+  },
+  {
+    "path": "fonts/space-grotesk-OFL.txt",
+    "bytes": 4495,
+    "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72"
+  },
+  {
+    "path": "fonts/SpaceGrotesk_400Regular.ttf",
+    "bytes": 86588,
+    "sha256": "637578d47b0e70e02b3eb5056847dd9add17bd683234d28f5d11a6cf66ff2725"
+  },
+  {
+    "path": "fonts/SpaceGrotesk_700Bold.ttf",
+    "bytes": 86516,
+    "sha256": "8fb63865c6afd083723dc1775548306b7751f20397bebcb79646032c598c81b9"
+  },
+  {
+    "path": "index.html",
+    "bytes": 3739,
+    "sha256": "c92076088a1d57f4c60d676ef3fda144018a06bcc1bc473ae1f09449383a838d"
+  },
+  {
+    "path": "style.css",
+    "bytes": 7902,
+    "sha256": "b815ebbc0a5b558fb551d6be394fa12ab876a153ba5e352b51a210aa4b9843fc"
+  },
+  {
+    "path": "vercel.json",
+    "bytes": 653,
+    "sha256": "db68648d9ae02f690b792b75137e2d670dbebd370f923a510649ef0629edbbe0"
+  }
+]
